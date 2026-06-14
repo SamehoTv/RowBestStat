@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดสเตตัส — Stat Planner</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,system-ui,sans-serif}
+  body{margin:0;background:linear-gradient(160deg,#aac4ec,#c9d9f2 40%,#dfe9f8);
+    color:#22376b;padding:18px;min-height:100vh}
+  .wrap{max-width:1040px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 12px;color:#26489f}
+  .profile{display:flex;align-items:center;gap:16px;margin-bottom:14px;
+    background:linear-gradient(180deg,#ffffff,#eaf2fd);border:2px solid #c4d6f0;
+    border-radius:18px;padding:10px 16px;box-shadow:0 6px 16px rgba(70,110,180,.18)}
+  .avatar{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:0 0 72px;
+    border:3px solid #fff;box-shadow:0 4px 12px rgba(70,110,180,.32);background:#dce9fb}
+  .avatar img{width:100%;height:100%;display:block;object-fit:cover}
+  .pinfo{display:flex;flex-direction:column;gap:5px}
+  .hunterbadge{align-self:flex-start;background:linear-gradient(180deg,#ffbd72,#f4922f);
+    color:#fff;font-weight:900;font-size:14px;padding:3px 16px;border-radius:14px;
+    text-shadow:0 1px 2px rgba(0,0,0,.28);box-shadow:0 3px 7px rgba(220,140,40,.4)}
+  .pname{font-size:24px;font-weight:900;color:#3a5ba8;letter-spacing:.3px}
+  .popup-overlay{position:fixed;inset:0;background:rgba(20,30,60,.55);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+  .popup-box{position:relative;background:#fff;border-radius:22px;padding:28px 28px 22px;max-width:360px;width:100%;
+    text-align:center;box-shadow:0 22px 55px rgba(0,0,0,.4);border:2px solid #e3eefc;animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .popup-close{position:absolute;top:10px;right:14px;border:none;background:none;font-size:20px;color:#9aa8c4;cursor:pointer}
+  .popup-yt{width:64px;height:46px;margin:0 auto 14px;background:#ff0000;border-radius:13px;color:#fff;
+    font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(255,0,0,.4)}
+  .popup-title{font-size:13px;color:#8fa3c6;font-weight:700}
+  .popup-channel{font-size:27px;font-weight:900;color:#26489f;margin:2px 0 8px}
+  .popup-text{font-size:14px;color:#5f78a6;margin-bottom:18px;line-height:1.5}
+  .popup-sub{display:block;background:#ff0000;color:#fff;font-weight:800;font-size:16px;
+    padding:12px;border-radius:24px;text-decoration:none;box-shadow:0 5px 14px rgba(255,0,0,.4)}
+  .popup-sub:hover{filter:brightness(1.08)}
+  .popup-enter{margin-top:12px;background:none;border:none;color:#8fa3c6;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline}
+
+  .topctl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;
+    background:linear-gradient(180deg,#ffffff,#eef4fd);border:2px solid #c4d6f0;
+    border-radius:16px;padding:12px 14px;margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:#8fa3c6;font-weight:700;margin-bottom:4px}
+  .field input{width:100%;background:#eef3fc;border:1.5px solid #cdd9ef;border-radius:10px;
+    padding:8px 10px;font-size:14px;font-weight:700;color:#2d5bd0}
+  .field input:focus{outline:none;border-color:#3f6fd6;background:#fff}
+  .field{flex:1;min-width:110px}
+
+  .cols{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .panel{flex:1;min-width:330px;background:linear-gradient(180deg,#ffffff,#eef4fd);
+    border:2px solid #b7cdee;border-radius:22px;padding:14px;
+    box-shadow:0 10px 26px rgba(70,110,180,.22), inset 0 1px 0 #fff}
+  .ptitle{font-weight:800;color:#3a6fd6;font-size:15px;margin-bottom:8px;text-align:center}
+
+  /* ---- แผงซ้าย: ค่ารบ ---- */
+  .bhead{display:flex;align-items:center;color:#8fa3c6;font-weight:800;font-size:12px;padding:0 10px 4px}
+  .bhead .hb-name{flex:1}
+  .bhead .hb-base{width:88px;text-align:center}
+  .bhead .hb-fin{width:74px;text-align:right}
+  .brow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;
+    padding:6px 10px;margin-bottom:6px;box-shadow:0 2px 6px rgba(90,120,180,.13)}
+  .bname{flex:1;font-weight:700;color:#3a5ba8;font-size:14px}
+  .bbase{width:88px}
+  .bbase input{width:100%;text-align:center;background:#eef3fc;border:1.5px solid #cdd9ef;
+    border-radius:9px;padding:5px;font-size:13px;font-weight:700;color:#2d5bd0}
+  .bbase input:focus{outline:none;border-color:#3f6fd6;background:#fff}
+  .bfin{width:74px;text-align:right;font-weight:900;color:#26489f;font-size:16px;
+    font-variant-numeric:tabular-nums}
+  .dpsbox{margin-top:10px;background:linear-gradient(180deg,#e7f8ee,#d4f3e0);
+    border:2px solid #a6e3bf;border-radius:14px;padding:12px;text-align:center}
+  .dpsbox .k{font-size:13px;color:#3a8f5d;font-weight:800}
+  .dpsbox .v{font-size:30px;font-weight:900;color:#1f9b54;font-variant-numeric:tabular-nums}
+  .dpsbox .sub{font-size:11px;color:#5a9a73}
+
+  /* ---- แผงขวา: สเตตัส ---- */
+  .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  select.dropdown{appearance:none;background:linear-gradient(180deg,#5f8ff0,#3f6fd6);
+    color:#fff;font-weight:800;font-size:14px;border:2px solid #cfe0ff;border-radius:20px;
+    padding:8px 30px 8px 14px;cursor:pointer;box-shadow:0 4px 10px rgba(58,111,216,.35);
+    text-shadow:-1px -1px 0 #21407e, 1px -1px 0 #21407e, -1px 1px 0 #21407e, 1px 1px 0 #21407e, 0 2px 3px rgba(0,0,0,.3);
+    background-image:linear-gradient(180deg,#5f8ff0,#3f6fd6),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='white' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center}
+  select.dropdown option{color:#1f3a78;background:#fff;text-shadow:none;font-weight:700}
+  .remainBox{display:flex;align-items:center;gap:6px;font-weight:800;color:#46587f;font-size:13px}
+  .goldnum{background:#2b3550;color:#f5b324;font-weight:900;font-size:16px;
+    padding:2px 12px;border-radius:14px;min-width:54px;text-align:center;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+  .iconbtn{width:38px;height:38px;border-radius:50%;border:2px solid #cfe0ff;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#6f9bf3,#3a6fd8);color:#fff;font-size:18px;font-weight:900;
+    box-shadow:0 4px 9px rgba(58,111,216,.4)}
+  .iconbtn:hover{filter:brightness(1.08)}
+  .divider{height:12px;background:radial-gradient(circle at 50% 0,#cdddf6,transparent 70%);
+    margin:4px 0 8px;text-align:center;color:#9fb6dd}
+  .colhead{display:flex;align-items:center;gap:10px;color:#8fa3c6;font-weight:800;font-size:12px;padding:0 10px 5px}
+  .colhead .h-name{width:46px}
+  .colhead .h-mid{flex:1}
+  .colhead .h-btn{width:88px;text-align:center}
+  .srow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;
+    padding:8px 10px;margin-bottom:8px;box-shadow:0 3px 8px rgba(90,120,180,.16)}
+  .sname{width:46px;font-weight:900;font-size:17px;color:#26489f}
+  .sf{display:flex;flex-direction:column;align-items:center}
+  .sf .lbl,.scell .lbl{font-size:10px;color:#9aa8c4;margin-bottom:2px;font-weight:700}
+  .sf input{width:54px;text-align:center;background:#eef3fc;border:1.5px solid #cdd9ef;
+    border-radius:9px;padding:5px;font-size:14px;font-weight:700;color:#2d5bd0}
+  .sf input:focus{outline:none;border-color:#3f6fd6;background:#fff}
+  .scell{display:flex;flex-direction:column;align-items:center;min-width:50px}
+  .scell .alloc{font-size:16px;font-weight:900;color:#26489f}
+  .scell .cost{font-size:14px;font-weight:800;color:#5f78a6}
+  .sbtns{display:flex;gap:6px;margin-left:auto}
+  .cbtn{width:36px;height:36px;border-radius:50%;border:none;font-size:20px;font-weight:900;cursor:pointer;
+    color:#fff;line-height:1;display:flex;align-items:center;justify-content:center}
+  .plus{background:radial-gradient(circle at 35% 28%,#6f9bf3,#3a6fd8);box-shadow:0 4px 8px rgba(58,111,216,.45)}
+  .minus{background:radial-gradient(circle at 35% 28%,#cdd6e6,#a7b3c9);box-shadow:0 4px 8px rgba(120,135,160,.35)}
+  .cbtn:active{transform:translateY(1px)}
+  .usebar{margin-top:4px;padding:0 10px;font-size:13px;color:#5f78a6;font-weight:700}
+  .usebar b{color:#26489f}
+  #help{display:none;background:#eef4fd;border:2px dashed #b7cdee;border-radius:12px;
+    padding:10px 12px;margin-top:10px;font-size:12px;color:#5f78a6;line-height:1.7}
+  #help b{color:#26489f}
+  code{background:#dde8fa;padding:1px 5px;border-radius:5px;color:#2d5bd0}
+  .results{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{flex:1;min-width:150px;background:#fff;border:2px solid #d4e0f4;border-radius:14px;
+    padding:11px 12px;text-align:center;box-shadow:0 3px 7px rgba(90,120,180,.14)}
+  .pill .k{font-size:12px;color:#8fa3c6;font-weight:700}
+  .pill .v{font-size:24px;font-weight:900;color:#26489f;font-variant-numeric:tabular-nums}
+  .pill.gold{border-color:#f3d488}.pill.gold .v{color:#d89a17}
+  .pill.blue{border-color:#9fc0f5}.pill.blue .v{color:#2f7adb}
+  .hint{font-size:12px;color:#5f78a6;margin-top:10px;line-height:1.6}
+  .skillrow{display:flex;gap:14px;align-items:center;margin-top:12px;background:#eef4fd;
+    border:2px solid #cfe0ff;border-radius:16px;padding:12px}
+  .skillicon{width:88px;flex:0 0 88px;text-align:center;cursor:pointer;border-radius:14px;
+    padding:8px 4px;background:linear-gradient(180deg,#ffffff,#eaf2fd);border:2px solid #7fb0f5;
+    box-shadow:0 4px 12px rgba(58,111,216,.35);transition:.15s;user-select:none}
+  .skillicon:hover{transform:translateY(-1px)}
+  .skillicon .sk-img{width:60px;height:60px;border-radius:12px;display:block;margin:0 auto;object-fit:cover}
+  .skillicon .sk-name{font-size:11px;font-weight:800;color:#fff;background:#3a6fd8;border-radius:8px;margin-top:3px;padding:2px 0}
+  .skillicon .sk-state{font-size:11px;font-weight:900;margin-top:4px;color:#1f7a3d}
+  .skillicon.off{filter:grayscale(1);opacity:.55;box-shadow:none}
+  .skillicon.off .sk-state{color:#c0392b}
+  .skillinfo{flex:1;display:flex;flex-direction:column;gap:10px;min-width:200px}
+  .skfield .sklbl{font-size:12px;color:#8fa3c6;font-weight:800;display:block;margin-bottom:4px}
+  .skvals{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:#46587f;font-weight:700}
+  .skvals b{color:#26489f;font-size:15px}
+  .skvals input{width:62px;text-align:center;background:#fff;border:1.5px solid #cdd9ef;border-radius:8px;padding:4px;font-weight:700;color:#2d5bd0}
+  .skvals .sknote{font-size:11px;color:#9aa8c4;font-weight:600}
+</style>
+</head>
+<body>
+<div id="creditPopup" class="popup-overlay">
+  <div class="popup-box">
+    <button class="popup-close" onclick="closePopup()" aria-label="ปิด">✕</button>
+    <div class="popup-yt">▶</div>
+    <div class="popup-title">เว็บนี้จัดทำโดย</div>
+    <div class="popup-channel">SaMeHo Tv</div>
+    <div class="popup-text">ช่อง YouTube สายเกม Ragnarok X<br>ฝากกดติดตาม (Subscribe) เป็นกำลังใจด้วยนะครับ 🙏</div>
+    <a class="popup-sub" href="https://www.youtube.com/@SaMeHoTv" target="_blank" rel="noopener">▶ ไปที่ช่อง & กดติดตาม</a>
+    <button class="popup-enter" onclick="closePopup()">เข้าใช้งานเว็บ →</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="profile">
+    <div class="avatar">
+      <img src="profile_av.jpg" alt="SamehoTv">
+    </div>
+    <div class="pinfo">
+      <span class="hunterbadge">⬢ Hunter</span>
+      <span class="pname">SamehoTv</span>
+    </div>
+  </div>
+  <h1>จัดสเตตัส — Sniper Stat Planner</h1>
+
+  <div class="topctl">
+    <div class="field"><label>เลเวล</label><input id="level" type="number" min="1" max="300" value="120"></div>
+    <div class="field"><label>แต้มทั้งหมด</label><input id="totalPts" type="number" min="0" value="1785"></div>
+  </div>
+
+  <div class="cols">
+    <!-- ===== แผงซ้าย: ค่ารบ ===== -->
+    <div class="panel">
+      <div class="ptitle">ค่ารบ — กรอกค่าพื้นฐานจากของ/ตัวละคร</div>
+      <div class="bhead"><span class="hb-name">สเตตัส</span><span class="hb-base">ค่าพื้นฐาน</span><span class="hb-fin">รวมหลังอัพ</span></div>
+      <div id="battle"></div>
+      <div class="dpsbox">
+        <div class="k">ดาเมจต่อวินาที (DPS) — รวมคริติคอล</div>
+        <div class="v" id="dpsOut">0</div>
+        <div class="sub" id="dpsSub">คริ 0% · ตัวคูณ ×1.000</div>
+      </div>
+    </div>
+
+    <!-- ===== แผงขวา: สเตตัส ===== -->
+    <div class="panel">
+      <div class="topbar">
+        <select id="preset" class="dropdown"></select>
+        <div class="remainBox">แต้มคงเหลือ <span id="remain" class="goldnum">0</span></div>
+        <button id="optAtk" class="iconbtn" title="จัดสเตตัสที่ดีที่สุด (DPS สูงสุด)">⟳</button>
+        <button id="helpBtn" class="iconbtn" title="สูตร / วิธีใช้">?</button>
+      </div>
+      <div class="divider">◆</div>
+      <div class="colhead"><span class="h-name">สเตตัส</span><span class="h-mid">ที่อัพ · โบนัส · รวม · แต้ม</span><span class="h-btn">ปรับ</span></div>
+      <div id="rows"></div>
+      <div class="usebar">ใช้ไปแล้ว <b id="used">0</b> แต้ม · <span id="verdict">—</span></div>
+
+      <!-- ===== สกิล Blitz Beat (คลิกไอคอนเปิด/ปิด · มีผลทุกสาย) ===== -->
+      <div class="skillrow">
+        <div class="skillicon on" id="blitzIcon" title="คลิกเพื่อเปิด/ปิดการนำสกิลไปคิด DPS">
+          <img class="sk-img" src="blitz_icon.jpg" alt="Blitz Beat">
+          <div class="sk-name">Blitz Beat</div>
+          <div class="sk-state" id="blitzState">เปิด</div>
+        </div>
+        <div class="skillinfo">
+          <div class="skfield">
+            <span class="sklbl">โอกาสเกิดสกิล</span>
+            <div class="skvals">
+              <span>ฐาน <b id="blitzProcBase">0%</b></span>
+              <span>โบนัส+ <input id="blitzBonus" type="number" min="0" value="0"></span>
+              <span>รวม <b id="blitzProc">0%</b></span>
+            </div>
+          </div>
+          <div class="skfield">
+            <span class="sklbl">Steel Crow lv · ดาเมจต่อครั้ง</span>
+            <div class="skvals">
+              <input id="steelLv" type="number" min="1" value="10">
+              <span>ดาเมจ <b id="blitzDmg">0</b></span>
+              <span class="sknote">ไม่ติดคริ · AoE รอบเป้าหมาย</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="help">
+        <b>วิธีใช้:</b> กรอกค่ารบพื้นฐานทางซ้าย + โบนัสสเตตัสจากของ แล้วกด ⟳ ระบบจะหา DPS สูงสุด
+        (ระบบลงแต้มอัตโนมัติได้สูงสุด 99 ต่อสเตตัส โบนัสไม่ติดเพดาน)<br>
+        <b>สูตร</b> (d = แต้มเพิ่มจากฐาน): HP=16.75×dSTR · ATK=dDEX+⌊dDEX/20⌋(+จาก LUK) · Hit=dDEX · ความเร็ว=⌊0.4dDEX⌋/100<br>
+        AGI: Flee=dAGI · P.DEF=⌈dAGI/2⌉ · ความเร็ว=⌊1.5dAGI⌋/100<br>
+        LUK: CRI=⌊(dLUK−1)/3⌋ · ATK=⌊(dLUK−1)/4⌋ · CRI RES=⌊dLUK/5⌋<br>
+        <b>คริ:</b> CRI 1 = โอกาสคริ 1% · ติดคริ = ดาเมจ ×1.5 → DPS = ATK × ความเร็ว × (1 + 0.005×CRI)<br>
+        <b>cost/แต้ม:</b> <code>⌊(ที่อัพ−1)/10⌋+2</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function closePopup(){ document.getElementById("creditPopup").style.display = "none"; }
+const STATS = ["STR","INT","AGI","DEX","VIT","LUK"];
+const PRESETS = {
+  "Sniper · สาย ADL": {STR:30, AGI:99, VIT:30, INT:1, DEX:99, LUK:60},
+  "Sniper · สายนก (Falcon)": {STR:1, AGI:40, VIT:40, INT:60, DEX:90, LUK:99},
+  "Sniper · สายสกิล": {STR:1, AGI:30, VIT:60, INT:90, DEX:99, LUK:1},
+  "ว่าง (กรอกเอง)": {STR:1, AGI:1, VIT:1, INT:1, DEX:1, LUK:1},
+};
+// ค่ารบฝั่งซ้าย: [id, ชื่อ, ค่าพื้นฐานเริ่มต้น, step, ทศนิยมที่แสดง]
+const BATTLE = [
+  ["hp","Max HP",8000,1,0], ["mp","Max MP",300,1,0], ["atk","Atk",120,1,0],
+  ["pdef","P.Def",0,1,0], ["matk","Matk",0,1,0], ["mdef","M.Def",0,1,0],
+  ["hit","Hit",0,1,0], ["flee","Flee",0,1,0], ["spd","ความถี่ในการโจมตี",1.00,0.01,2],
+  ["cri","CRI",0,1,0], ["crires","CRI RES",0,1,0], ["var","ร่ายแปรผัน %",0,0.1,1],
+];
+
+function costNext(a){ return Math.floor((a-1)/10) + 2; }
+function costToReach(v){ let t=0; for(let n=1;n<v;n++) t+=costNext(n); return t; }
+const ALLOC_CAP = 99;
+function pointsForLevel(L){ return Math.round(0.1073*L*L + 2*L); }
+// สูตร LUK (d = แต้มที่เพิ่มจากฐาน 1)
+const criFromLuk    = d => d<1 ? 0 : Math.floor((d-1)/3);
+const atkFromLuk    = d => d<5 ? 0 : Math.floor((d-1)/4);
+const criResFromLuk = d => Math.floor(Math.max(0,d)/5);
+
+const rowsEl = document.getElementById("rows");
+const state = {};
+let blitzOn = true;   // เปิด/ปิดการนำสกิล Blitz Beat ไปคิด DPS (คลิกที่ไอคอน)
+const bval = id => +document.getElementById("base-"+id).value || 0;
+
+// ---- สร้างแถวค่ารบฝั่งซ้าย ----
+document.getElementById("battle").innerHTML = BATTLE.map(([id,name,def,step])=>`
+  <div class="brow">
+    <div class="bname">${name}</div>
+    <div class="bbase"><input id="base-${id}" type="number" step="${step}" value="${def}"></div>
+    <div class="bfin" id="final-${id}">0</div>
+  </div>`).join("");
+
+// ---- แถวสเตตัสฝั่งขวา ----
+function rowHTML(s){
+  return `<div class="srow">
+    <div class="sname">${s}</div>
+    <div class="sf"><span class="lbl">ที่อัพ</span>
+      <input type="number" min="1" value="${state[s].alloc}" data-stat="${s}" data-k="alloc"></div>
+    <div class="sf"><span class="lbl">โบนัส +</span>
+      <input type="number" min="0" value="${state[s].bonus}" data-stat="${s}" data-k="bonus"></div>
+    <div class="scell"><span class="lbl">รวม</span><span class="alloc" id="total-${s}">1</span></div>
+    <div class="scell"><span class="lbl">แต้ม</span><span class="cost" id="cost-${s}">0</span></div>
+    <div class="sbtns">
+      <button class="cbtn minus" data-stat="${s}" data-d="-1">−</button>
+      <button class="cbtn plus"  data-stat="${s}" data-d="1">+</button>
+    </div>
+  </div>`;
+}
+
+function buildRows(preset){
+  STATS.forEach(s=>{
+    state[s] = state[s] || {alloc:1, bonus:0};
+    if(preset) state[s].alloc = Math.max(1, preset[s] - state[s].bonus);
+  });
+  rowsEl.innerHTML = STATS.map(rowHTML).join("");
+  rowsEl.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", e=>{
+      const {stat,k} = e.target.dataset;
+      state[stat][k] = Math.max(k==="bonus"?0:1, parseInt(e.target.value)||0);
+      if(k==="bonus") optimizeForAtk();
+      else recalc();
+    });
+  });
+  rowsEl.querySelectorAll(".cbtn").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      const s=b.dataset.stat, d=parseInt(b.dataset.d);
+      state[s].alloc = Math.max(1, state[s].alloc + d);
+      rowsEl.querySelector(`input[data-stat="${s}"][data-k="alloc"]`).value = state[s].alloc;
+      recalc();
+    });
+  });
+  recalc();
+}
+
+function applyAlloc(allocObj){
+  STATS.forEach(s=>{
+    state[s].alloc = allocObj[s];
+    const inp = rowsEl.querySelector(`input[data-stat="${s}"][data-k="alloc"]`);
+    if(inp) inp.value = allocObj[s];
+  });
+  recalc();
+}
+
+function recalc(){
+  let used = 0;
+  STATS.forEach(s=>{
+    const alloc = Math.max(1, state[s].alloc);
+    const cost = costToReach(alloc);
+    used += cost;
+    document.getElementById("total-"+s).textContent = alloc + state[s].bonus;
+    document.getElementById("cost-"+s).textContent = cost;
+  });
+  const totalPts = parseInt(document.getElementById("totalPts").value)||0;
+  const remain = totalPts - used;
+  document.getElementById("used").textContent = used;
+  const remEl = document.getElementById("remain");
+  remEl.textContent = remain;
+  remEl.style.color = remain<0 ? "#ff6b6b" : "#f5b324";
+  const v = document.getElementById("verdict");
+  if(remain<0){ v.textContent="แต้มไม่พอ"; v.style.color="#d6373b"; }
+  else { v.textContent="ลงได้ ✓"; v.style.color="#1f9b54"; }
+
+  // ค่าที่ได้จากสเตตัส (d = รวม - 1)
+  const dSTR=Math.max(0, state.STR.alloc + state.STR.bonus - 1);
+  const dAGI=Math.max(0, state.AGI.alloc + state.AGI.bonus - 1);
+  const dDEX=Math.max(0, state.DEX.alloc + state.DEX.bonus - 1);
+  const dLUK=Math.max(0, state.LUK.alloc + state.LUK.bonus - 1);
+  const contrib = {
+    hp: Math.round(16.75*dSTR), mp: 0,
+    atk: (dDEX + Math.floor(dDEX/20)) + atkFromLuk(dLUK),
+    pdef: Math.floor((dAGI+1)/2), matk: 0, mdef: 0,
+    hit: dDEX, flee: dAGI,
+    spd: Math.floor(1.5*dAGI)/100 + Math.floor(0.4*dDEX)/100,
+    cri: criFromLuk(dLUK), crires: criResFromLuk(dLUK), var: 0,
+  };
+  const fin = {};
+  BATTLE.forEach(([id,,, ,dec])=>{
+    const f = bval(id) + (contrib[id]||0);
+    fin[id] = f;
+    document.getElementById("final-"+id).textContent = f.toFixed(dec);
+  });
+  // DPS ตีปกติ (ติดคริ)
+  const autoDps = fin.atk * fin.spd * (1 + 0.005*fin.cri);
+
+  // ----- Blitz Beat (สกิลติดตัว · ไม่ติดคริ) -----
+  const intT = state.INT.alloc + state.INT.bonus;
+  const dexT = state.DEX.alloc + state.DEX.bonus;
+  const lukT = state.LUK.alloc + state.LUK.bonus;
+  const steelLv  = parseInt(document.getElementById("steelLv").value)||0;
+  const procBonus= parseInt(document.getElementById("blitzBonus").value)||0;
+  const procBase = 5 + Math.min(45, Math.floor(lukT/3));         // 5% + ทุก 3 LUK +1% (สูงสุด +45%)
+  const procTot  = Math.min(100, procBase + procBonus);          // + โบนัสผู้เล่น
+  const blitzDmg = Math.round((80 + 6*steelLv + intT + dexT/2 + fin.atk) * 3 + 150);
+  const blitzDps = fin.spd * (procTot/100) * blitzDmg;           // ออกตามจังหวะตีปกติ
+  document.getElementById("blitzProcBase").textContent = procBase + "%";
+  document.getElementById("blitzProc").textContent     = procTot + "%";
+  document.getElementById("blitzDmg").textContent      = blitzDmg;
+
+  // ไอคอนเปิด/ปิด
+  const ic = document.getElementById("blitzIcon");
+  ic.classList.toggle("off", !blitzOn);
+  document.getElementById("blitzState").textContent = blitzOn ? "เปิด" : "ปิด";
+
+  // DPS รวม
+  const totalDps = autoDps + (blitzOn ? blitzDps : 0);
+  document.getElementById("dpsOut").textContent = Math.round(totalDps);
+  document.getElementById("dpsSub").textContent = blitzOn
+    ? ("ตีปกติ "+Math.round(autoDps)+" + Blitz "+Math.round(blitzDps)+" · คริ "+Math.round(fin.cri)+"%")
+    : ("คริ "+Math.round(fin.cri)+"% · ตัวคูณ ×"+(1+0.005*fin.cri).toFixed(3));
+}
+
+// ===== จัดสเตตัสที่ดีที่สุด = DPS (ATK × ความเร็ว × ตัวคูณคริ) สูงสุด =====
+// พิจารณา DEX (ATK+เร็ว), AGI (เร็ว), LUK (ATK+คริ); STR เก็บแต้มเหลือเป็น HP
+function optimizeForAtk(){
+  const budget = parseInt(document.getElementById("totalPts").value)||0;
+  const baseATK = bval("atk"), baseSpd = bval("spd"), baseCRI = bval("cri");
+  const steelLv  = parseInt(document.getElementById("steelLv").value)||0;
+  const procBonus= parseInt(document.getElementById("blitzBonus").value)||0;
+  const bonus = s => state[s].bonus||0;
+  const cap = ALLOC_CAP;
+  const cost = [0]; for(let v=1;v<=cap;v++) cost[v]=costToReach(v);
+  const maxAff = rem => { let lo=1,hi=cap,b=1; while(lo<=hi){const m=(lo+hi)>>1; if(cost[m]<=rem){b=m;lo=m+1;}else hi=m-1;} return b; };
+
+  // คิด DPS รวม (ตีปกติ + Blitz ถ้าเปิด); Blitz ไม่ติดคริ
+  function evalDps(dexA, agiA, lukA, intA){
+    const dDEX = dexA + bonus("DEX") - 1;
+    const dAGI = agiA + bonus("AGI") - 1;
+    const dLUK = lukA + bonus("LUK") - 1;
+    const atk = baseATK + dDEX + Math.floor(dDEX/20) + atkFromLuk(dLUK);
+    const spd = baseSpd + Math.floor(1.5*dAGI)/100 + Math.floor(0.4*dDEX)/100;
+    const cri = baseCRI + criFromLuk(dLUK);
+    let dps = atk * spd * (1 + 0.005*cri);
+    if(blitzOn){
+      const intT = intA + bonus("INT"), dexT = dexA + bonus("DEX");
+      const proc = Math.min(100, 5 + Math.min(45, Math.floor((lukA+bonus("LUK"))/3)) + procBonus);
+      const blitz = (80 + 6*steelLv + intT + dexT/2 + atk)*3 + 150;
+      dps += spd * (proc/100) * blitz;     // ออกตามจังหวะตีปกติ
+    }
+    return dps;
+  }
+
+  const intMax = blitzOn ? cap : 1;        // INT มีผลเฉพาะตอนเปิดสกิล
+  let best = {dps:-1, dexA:1, agiA:1, lukA:1, intA:1};
+  for(let dexA=1; dexA<=cap; dexA++){
+    if(cost[dexA] > budget) break;
+    for(let lukA=1; lukA<=cap; lukA++){
+      if(cost[dexA] + cost[lukA] > budget) break;
+      for(let intA=1; intA<=intMax; intA++){
+        const c3 = cost[dexA] + cost[lukA] + cost[intA];
+        if(c3 > budget) break;
+        const agiA = maxAff(budget - c3);
+        const dps = evalDps(dexA, agiA, lukA, intA);
+        if(dps > best.dps) best = {dps, dexA, agiA, lukA, intA};
+      }
+    }
+  }
+  // เหลือแต้มลง STR (HP)
+  let strA = 1, used = cost[best.dexA] + cost[best.agiA] + cost[best.lukA] + cost[best.intA];
+  while(strA < cap){ const c = costNext(strA); if(used + c > budget) break; strA++; used += c; }
+  applyAlloc({STR:strA, INT:best.intA, AGI:best.agiA, DEX:best.dexA, VIT:1, LUK:best.lukA});
+}
+
+// ===== wiring =====
+const sel = document.getElementById("preset");
+Object.keys(PRESETS).forEach(name=>{ const o=document.createElement("option"); o.value=name; o.textContent=name; sel.appendChild(o); });
+sel.value = "Sniper · สายสกิล";
+sel.addEventListener("change", ()=>{ buildRows(PRESETS[sel.value]); optimizeForAtk(); });  // ทุกสายใช้สูตร/optimize แบบเดียวกัน
+
+// คลิกไอคอนสกิล -> เปิด/ปิดการนำไปคิด DPS แล้วจัดสเตตัสใหม่
+document.getElementById("blitzIcon").addEventListener("click", ()=>{ blitzOn = !blitzOn; optimizeForAtk(); });
+// ค่าสกิลกระทบ DPS/การจัดสเตตัส -> จัดใหม่
+["steelLv","blitzBonus"].forEach(id=>document.getElementById(id).addEventListener("input", optimizeForAtk));
+
+document.getElementById("optAtk").addEventListener("click", optimizeForAtk);
+document.getElementById("helpBtn").addEventListener("click", ()=>{
+  const h=document.getElementById("help"); h.style.display = h.style.display==="block"?"none":"block";
+});
+// ค่ารบที่กระทบ DPS/การจัดสเตตัส -> จัดใหม่ ; ที่เหลือ -> คำนวณค่าอย่างเดียว
+BATTLE.forEach(([id])=>{
+  const reopt = (id==="atk"||id==="spd"||id==="cri");
+  document.getElementById("base-"+id).addEventListener("input", reopt?optimizeForAtk:recalc);
+});
+document.getElementById("totalPts").addEventListener("input", optimizeForAtk);
+document.getElementById("level").addEventListener("input", e=>{
+  const lv = parseInt(e.target.value)||1;
+  document.getElementById("totalPts").value = pointsForLevel(lv);
+  optimizeForAtk();
+});
+
+buildRows(PRESETS["Sniper · สายสกิล"]);
+optimizeForAtk();   // โหลดมาแสดงบิลด์ DPS สูงสุดเลย
+</script>
+</body>
+</html>
