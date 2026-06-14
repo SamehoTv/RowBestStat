@@ -27,8 +27,8 @@
     text-align:center;box-shadow:0 22px 55px rgba(0,0,0,.4);border:2px solid #e3eefc;animation:pop .25s ease}
   @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .popup-close{position:absolute;top:10px;right:14px;border:none;background:none;font-size:20px;color:#9aa8c4;cursor:pointer}
-  .popup-yt{width:64px;height:46px;margin:0 auto 14px;background:#ff0000;border-radius:13px;color:#fff;
-    font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(255,0,0,.4)}
+  .popup-logo{width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 12px;display:block;
+    border:3px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.2)}
   .popup-title{font-size:13px;color:#8fa3c6;font-weight:700}
   .popup-channel{font-size:27px;font-weight:900;color:#26489f;margin:2px 0 8px}
   .popup-text{font-size:14px;color:#5f78a6;margin-bottom:18px;line-height:1.5}
@@ -149,10 +149,10 @@
 <div id="creditPopup" class="popup-overlay">
   <div class="popup-box">
     <button class="popup-close" onclick="closePopup()" aria-label="ปิด">✕</button>
-    <div class="popup-yt">▶</div>
+    <img class="popup-logo" src="logo_sameho.png" alt="SaMeHo Tv">
     <div class="popup-title">เว็บนี้จัดทำโดย</div>
     <div class="popup-channel">SaMeHo Tv</div>
-    <div class="popup-text">ช่อง YouTube สายเกม Ragnarok X<br>ฝากกดติดตาม (Subscribe) เป็นกำลังใจด้วยนะครับ 🙏</div>
+    <div class="popup-text">ฝากกดติดตาม (Subscribe) เป็นกำลังใจด้วยนะครับ 🙏</div>
     <a class="popup-sub" href="https://www.youtube.com/@SaMeHoTv" target="_blank" rel="noopener">▶ ไปที่ช่อง & กดติดตาม</a>
     <button class="popup-enter" onclick="closePopup()">เข้าใช้งานเว็บ →</button>
   </div>
